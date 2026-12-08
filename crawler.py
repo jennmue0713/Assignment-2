@@ -8,6 +8,7 @@ from bs4 import BeautifulSoup
 from urllib.parse import urldefrag, urljoin, urlparse
 from whoosh.index import create_in
 from whoosh.fields import *
+from whoosh.analysis import StemmingAnalyzer
 
 # where to start crawling
 root = "http://info.cern.ch/hypertext/WWW/TheProject.html"
@@ -16,10 +17,10 @@ root = "http://info.cern.ch/hypertext/WWW/TheProject.html"
 agenda = [root] # what to crawl next
 visited = set() # remember which pages have already been crawled
 visited_pages = 0
-max_pages = 15 # maximum number of pages to crawl
+max_pages = 100 # maximum number of pages to crawl
 
 # Initialize the index  
-schema = Schema(url = ID(stored=True), title=TEXT(stored=True), content=TEXT (stored =True))
+schema = Schema(url = ID(stored=True), title=TEXT(stored=True, field_boost = 3.0, analyzer = StemmingAnalyzer()), content=TEXT (stored =True, analyzer = StemmingAnalyzer())) #give more weight to a word being in the title than in the content
 ix = create_in("indexdirectory", schema)
 writer = ix.writer()
 
