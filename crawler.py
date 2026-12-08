@@ -6,6 +6,8 @@
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urldefrag, urljoin, urlparse
+from whoosh.index import create_in
+from whoosh.fields import *
 
 # where to start crawling
 root = "http://info.cern.ch/hypertext/WWW/TheProject.html"
@@ -13,10 +15,13 @@ root = "http://info.cern.ch/hypertext/WWW/TheProject.html"
 
 agenda = [root] # what to crawl next
 visited = set() # remember which pages have already been crawled
-pages = [] # store the pages that have been crawled
+visited_pages = 0
 max_pages = 15 # maximum number of pages to crawl
 
-
+# Initialize the index  
+schema = Schema(url = ID(stored=True), title=TEXT(stored=True), content=TEXT (stored =True))
+ix = create_in("indexdirectory", schema)
+writer = ix.writer()
 
 # Define Helper functions
 # get page and check if it works and is HTML
@@ -61,29 +66,47 @@ def extract_links(r, root, agenda, visited):
                 agenda.append(target)
 
 
-#simple_index = {} #initialize the dictionary for the index
+try: 
+    while agenda and visited_pages < max_pages:
+        url = agenda.pop() #get next URL to crawl from the agenda  
 
-while agenda and len(visited) < max_pages:
-    url = agenda.pop() #get next URL to crawl from the agenda  
+        if url in visited:
+            continue  #skip if already visited
 
-    if url in visited:
-        continue  #skip if already visited
+        visited.add(url) # mark the URL as visited
+        
+        # Get the page
+        r = get_response(url)
+        
+        if r is None:
+            continue
 
-    visited.add(url) # mark the URL as visited
-    
-    # Get the page
-    r = get_response(url)
-    
-    if r is None:
-        continue
+        extract_links(r, root, agenda, visited) #extract links from the page and add them to the agenda
 
-    extract_links(r, root, agenda, visited) #extract links from the page and add them to the agenda
+        #parse the current page 
+        soup = BeautifulSoup(r.content, "html.parser")
 
-    print(len(agenda))
-    print(len(visited))
+        #clean the body of unwanted tags 
+        for tag in soup(["script", "style"]):
+            tag.decompose()  #remove the tag from the tree
 
-   
+        title = soup.title.get_text(strip=True) if soup.title else ""
+
+        content = soup.body.get_text(strip=True, separator = " ") if soup.body else ""
+
+
+        writer.add_document(url=url, title=title, content=content) #add the page to the index
+        visited_pages += 1
+
+        #for debugging  
+        print(f"Length of agenda: {len(agenda)}")
+        print(f"Number of visited pages: {visited_pages}")
+        
+finally: 
+    writer.commit() #commit the changes to the index when loop is finished or crashed
+
 
 #Build an in-memory index from the HTML text content found.
 #The most straightforward index is a dictionary with words as keys and lists of URLs that refer to pages that include the word.
 #Add a function 'search' that takes a list of words as a parameter and returns (by using the index) a list of links to all pages that contain all the words from the list.
+print(f"Number of documents in index: {ix.doc_count()}")
