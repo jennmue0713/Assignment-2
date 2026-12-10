@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Search Engine</title>
+        <style>
+        body {font-family: verdana;}
+        </style>
+    </head>
+    <body style="background-color:powderblue;">
+        <h1>Search Engine</h1>
+        <form action='/search' method='get'>
+            <input 
+                type='text'
+                name='q' 
+                value='{{ query }}'
+                placeholder='...'
+            >
+            <button type='submit'>Search</button>
+        </form>      
+        
+        <h2>Results for: {{ query }}</h2>
+        
+        {% for result in results %}
+            <div>
+                <h3>
+                    <a href="{{ result.url }}">
+                        {{ result.title }}
+                    </a>
+                </h3>
+                <small>{{ result.url }}</small>
+                <p>{{ result.teaser }}</p>
+            </div>
+        {% else %}
+            <p>No results found.</p>
+        {% endfor %}
+    </body>
+</html>
