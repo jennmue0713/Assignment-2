@@ -1,10 +1,7 @@
-#Crawl (=get and parse) all HTML pages on a certain server 
-# that can directly or indirectly be reached from a start URL by following links on the pages.
-# Do not follow links to URLs on other servers and only process HTML responses.
 #needed libraries 
 import requests
 from bs4 import BeautifulSoup
-from urllib.parse import urldefrag, urljoin, urlparse
+from urllib.parse import urldefrag, urljoin
 from whoosh.index import create_in
 from whoosh.fields import *
 from whoosh.analysis import StemmingAnalyzer
@@ -12,7 +9,7 @@ from whoosh.analysis import StemmingAnalyzer
 # where to start crawling
 root = "https://www.uni-osnabrueck.de/fb8/en/ikw"
 
-
+#initialize variables
 agenda = [root] # what to crawl next
 visited = set() # remember which pages have already been crawled
 visited_pages = 0 # to keep track of how many pages have been crawled
