@@ -15,22 +15,23 @@ Needed Files:
 
 Code Explanations: (for more details please look at the comments directly in the code)
 
-We decided to go with the website of the ikw ("https://www.uni-osnabrueck.de/fb8/en/ikw") to use as demonstration for our search engine 
+We decided to go with the website of the ikw ("https://www.uni-osnabrueck.de/fb8/en/ikw") to use as demonstration for our search engine.
 
 Crawler and Index: crawler.py
-When we created the crawler we orientied ourselves on the provided demo files but added a few improvements. 
+When we created the crawler we used the provided demo files as a refrence but added a few improvements. 
 We decided to use the ikw website ("https://www.uni-osnabrueck.de/fb8/en/ikw") as root for the demonstration of our search engine. 
 
 At the beginning we initialized needed variables like the agenda, visited (set()) and added visited_pages (int) and max_pages to set a limit of how many pages should be crawled and used for the index. 
 We initialized the index and improved its schema by adding a field_boost to the title and a StemmingAnalyzer to both the title and content in order to improve the search results. 
 
 For the crawling mechanism we used a main loop and predefined two helper functions beforehand such that the code in the loop itself would not get too cluttered.
-get_response(url) first checks if the given page has a status of 200 and if it is of type HTML. If the page fulfills these conditions the method returns its response.
-extract_links() extracts the links from the page and adds them to the agenda when the link is on the same server as the root url and if it is not yet in visited and in the agenda. 
+get_response() first checks if the given page has a status of 200 and if it is of type HTML. If the page fulfills these conditions the method returns its response.
+extract_links() extracts the links from the page and adds them to the agenda when the link is on the same server as the root url and if it is not yet in visited and not in the agenda. 
+
 The main loop is repeated until a total of 100 pages were crawled and their information added to the index. 
 The loop takes the last link of the agenda checks if it is new, gets the page response and extract its links. 
-Then the page is parsed and its content cleaned by removing unwanted tags (script, style) and making sure to use "" if a title or body might not exist for a page. 
-The extracted information (url, title, content) are then added to the index. Finally the changes made to the index are commit and saved. 
+Then the page is parsed and its content cleaned by removing unwanted tags (script, style) and making sure to use "" if a title or body doesn't exist for a page. 
+The extracted information (url, title, content) are then added to the index. Finally the changes made to the index are commited and saved. 
 
 
 Query Parser and Search: search.py
